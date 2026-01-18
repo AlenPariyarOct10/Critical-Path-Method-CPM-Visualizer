@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Critical Path Method (CPM) Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border: 2px solid #1C4D8D;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        header {
+            background: #1C4D8D;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 2px solid #1C4D8D;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 1;
+        }
+
+        .header-credit {
+            font-size: 0.8em;
+            margin-top: 10px;
+            opacity: 0.8;
+            border-top: 1px solid #555;
+            padding-top: 10px;
+        }
+
+        .content {
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+
+        .left-panel {
+            width: 35%;
+            padding: 30px;
+            border-right: 2px solid #1C4D8D;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .right-panel {
+            width: 65%;
+            padding: 30px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #1C4D8D;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1C4D8D;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: none;
+            border: 1px solid #1C4D8D;
+        }
+
+        th {
+            background: #1C4D8D;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid #1C4D8D;
+        }
+
+        td {
+            padding: 10px 12px;
+            border: 1px solid #1C4D8D;
+        }
+
+        tr:hover {
+            background: #f0f0f0;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #1C4D8D;
+            border-radius: 0;
+            font-size: 0.9em;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #1C4D8D;
+            box-shadow: inset 0 0 0 2px #1C4D8D;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: 2px solid #1C4D8D;
+            border-radius: 0;
+            font-size: 0.95em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #1C4D8D;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            border-color: #333;
+        }
+
+        .btn-danger {
+            background: #fff;
+            color: #1C4D8D;
+            padding: 5px 10px;
+            font-size: 0.8em;
+        }
+
+        .btn-danger:hover {
+            background: #f0f0f0;
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1C4D8D;
+        }
+
+        canvas {
+            border: 2px solid #1C4D8D;
+            border-radius: 0;
+            background: #fff;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #1C4D8D;
+            color: white;
+            padding: 15px;
+            border: 2px solid #1C4D8D;
+            border-radius: 0;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 1px solid #1C4D8D;
+            border-radius: 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 0;
+            margin-right: 10px;
+            border: 1px solid #1C4D8D;
+        }
+
+        .critical {
+            background: #ff6b6b;
+        }
+
+        .normal {
+            background: #667eea;
+        }
+
+        .dummy {
+            background: #95e1d3;
+        }
+
+        .error {
+            color: #ff0000;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .success {
+            color: #1C4D8D;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .left-panel,
+            .right-panel {
+                width: 100%;
+                border: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+
+            .right-panel {
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Critical Path Method (CPM) Visualizer</h1>
+            <p>Create your project network and visualize the critical path</p>
+            <div class="header-credit">Developer: <a style="color: white;" href="https://alenpariyar.com.np">Alen Pariyar</a></div>
+        </header>
+
+        <div class="content">
+            <!-- LEFT PANEL: Input -->
+            <div class="left-panel">
+                <div class="section-title">Project Activities</div>
+                
+
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Predecessor</th>
+                            <th>Duration (Days)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows will be added here -->
+                    </tbody>
+                </table>
+
+                <div id="message"></div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="addRow()">+ Add Activity</button>
+                    <button class="btn-secondary" onclick="calculateCPM()">Calculate CPM</button>
+                </div>
+                <!-- Sample Data -->
+                <button class="btn-primary" onclick="loadSampleData()">Load Sample Project</button>
+            </div>
+
+            <!-- RIGHT PANEL: Visualization -->
+            <div class="right-panel">
+                <div class="section-title">Network Diagram</div>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Project Duration</div>
+                        <div class="stat-value" id="projectDuration">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Critical Activities</div>
+                        <div class="stat-value" id="criticalCount">-</div>
+                    </div>
+                </div>
+
+                <canvas id="canvas"></canvas>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color critical"></div>
+                        <span>Critical Path (Slack = 0)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color normal"></div>
+                        <span>Non-Critical Activities</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color dummy"></div>
+                        <span>Dummy Activities</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CPMCalculator {
+            constructor() {
+                this.activities = [];
+                this.nodes = {};
+                this.edges = [];
+            }
+
+            addActivity(id, name, predecessors, duration) {
+                this.activities.push({
+                    id,
+                    name,
+                    predecessors: predecessors ? predecessors.split(',').map(p => p.trim()).filter(p => p) : [],
+                    duration: parseInt(duration) || 0
+                });
+            }
+
+            clear() {
+                this.activities = [];
+                this.nodes = {};
+                this.edges = [];
+            }
+
+            calculate() {
+                if (this.activities.length === 0) {
+                    throw new Error('No activities to calculate');
+                }
+
+                // Forward Pass - Calculate Earliest Times
+                this.forwardPass();
+
+                // Backward Pass - Calculate Latest Times
+                this.backwardPass();
+
+                // Calculate Slack
+                this.calculateSlack();
+
+                // Identify Critical Path
+                this.identifyCriticalPath();
+            }
+
+            forwardPass() {
+                let changed = true;
+                let iterations = 0;
+                const maxIterations = this.activities.length * 2;
+
+                while (changed && iterations < maxIterations) {
+                    changed = false;
+                    iterations++;
+
+                    this.activities.forEach(activity => {
+                        if (activity.predecessors.length === 0) {
+                            // Start activities
+                            if (activity.earliestStart === undefined) {
+                                activity.earliestStart = 0;
+                                activity.earliestFinish = activity.duration;
+                                changed = true;
+                            }
+                        } else {
+                            // Find predecessors
+                            const predecessorActivities = activity.predecessors
+                                .map(predId => this.activities.find(a => a.id === predId))
+                                .filter(a => a);
+
+                            if (predecessorActivities.every(a => a.earliestFinish !== undefined)) {
+                                const maxPredFinish = Math.max(...predecessorActivities.map(a => a.earliestFinish));
+                                if (activity.earliestStart === undefined) {
+                                    activity.earliestStart = maxPredFinish;
+                                    activity.earliestFinish = activity.earliestStart + activity.duration;
+                                    changed = true;
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            backwardPass() {
+                // Find project completion time
+                const projectEnd = Math.max(...this.activities.map(a => a.earliestFinish || 0));
+
+                // Initialize latest times for end activities
+                this.activities.forEach(activity => {
+                    if (activity.earliestFinish === projectEnd) {
+                        activity.latestFinish = projectEnd;
+                        activity.latestStart = activity.latestFinish - activity.duration;
+                    }
+                });
+
+                let changed = true;
+                let iterations = 0;
+                const maxIterations = this.activities.length * 2;
+
+                while (changed && iterations < maxIterations) {
+                    changed = false;
+                    iterations++;
+
+                    this.activities.forEach(activity => {
+                        if (activity.latestFinish === undefined) {
+                            // Find all successors
+                            const successors = this.activities.filter(a =>
+                                a.predecessors.includes(activity.id)
+                            );
+
+                            if (successors.length > 0 && successors.every(s => s.latestStart !== undefined)) {
+                                const minSuccStart = Math.min(...successors.map(s => s.latestStart));
+                                activity.latestFinish = minSuccStart;
+                                activity.latestStart = activity.latestFinish - activity.duration;
+                                changed = true;
+                            }
+                        }
+                    });
+                }
+
+                // Set latest times for end activities if not already set
+                this.activities.forEach(activity => {
+                    if (activity.latestFinish === undefined) {
+                        activity.latestFinish = projectEnd;
+                        activity.latestStart = activity.latestFinish - activity.duration;
+                    }
+                });
+            }
+
+            calculateSlack() {
+                this.activities.forEach(activity => {
+                    activity.slack = activity.latestStart - activity.earliestStart;
+                });
+            }
+
+            identifyCriticalPath() {
+                this.activities.forEach(activity => {
+                    activity.isCritical = activity.slack === 0;
+                });
+            }
+
+            getProjectDuration() {
+                return Math.max(...this.activities.map(a => a.earliestFinish || 0));
+            }
+
+            getCriticalActivities() {
+                return this.activities.filter(a => a.isCritical);
+            }
+        }
+
+        let calculator = new CPMCalculator();
+        let rowCount = 0;
+
+        function addRow() {
+            rowCount++;
+            const tbody = document.getElementById('tableBody');
+            const tr = document.createElement('tr');
+            tr.id = `row-${rowCount}`;
+            tr.innerHTML = `
+                <td><input type="text" placeholder="A, B, C..." value="Activity${rowCount}" class="activity-id"></td>
+                <td><input type="text" placeholder="A,B (optional)" class="predecessor-id"></td>
+                <td><input type="number" placeholder="0" class="duration" min="0"></td>
+                <td><button class="btn-danger" onclick="deleteRow('row-${rowCount}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function deleteRow(rowId) {
+            document.getElementById(rowId).remove();
+        }
+
+        function loadSampleData() {
+            // Clear existing data
+            document.getElementById('tableBody').innerHTML = '';
+            rowCount = 0;
+
+            const sampleData = [
+                { id: 'A', pred: '', duration: 5 },
+                { id: 'B', pred: 'A', duration: 3 },
+                { id: 'C', pred: 'A', duration: 4 },
+                { id: 'D', pred: 'B', duration: 2 },
+                { id: 'E', pred: 'C', duration: 6 },
+                { id: 'F', pred: 'D,E', duration: 3 }
+            ];
+
+            sampleData.forEach(item => {
+                rowCount++;
+                const tbody = document.getElementById('tableBody');
+                const tr = document.createElement('tr');
+                tr.id = `row-${rowCount}`;
+                tr.innerHTML = `
+                    <td><input type="text" value="${item.id}" class="activity-id"></td>
+                    <td><input type="text" value="${item.pred}" class="predecessor-id"></td>
+                    <td><input type="number" value="${item.duration}" class="duration"></td>
+                    <td><button class="btn-danger" onclick="deleteRow('row-${rowCount}')">Delete</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            calculateCPM();
+        }
+
+        function calculateCPM() {
+            try {
+                // Clear message
+                document.getElementById('message').innerHTML = '';
+
+                // Read data from table
+                calculator.clear();
+                const rows = document.querySelectorAll('#tableBody tr');
+                
+                if (rows.length === 0) {
+                    throw new Error('Please add at least one activity');
+                }
+
+                rows.forEach(row => {
+                    const id = row.querySelector('.activity-id').value.trim();
+                    const pred = row.querySelector('.predecessor-id').value.trim();
+                    const duration = row.querySelector('.duration').value.trim();
+
+                    if (!id) throw new Error('Activity name cannot be empty');
+                    if (!duration || isNaN(duration)) throw new Error(`Duration must be a number for ${id}`);
+
+                    calculator.addActivity(id, id, pred, duration);
+                });
+
+                // Calculate
+                calculator.calculate();
+
+                // Update stats
+                document.getElementById('projectDuration').textContent = calculator.getProjectDuration();
+                document.getElementById('criticalCount').textContent = calculator.getCriticalActivities().length;
+
+                // Draw diagram
+                drawDiagram();
+
+                // Show success message
+                document.getElementById('message').innerHTML = '<div class="success">✓ CPM calculated successfully</div>';
+
+            } catch (error) {
+                document.getElementById('message').innerHTML = `<div class="error">⚠ ${error.message}</div>`;
+                console.error(error);
+            }
+        }
+
+        function drawDiagram() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Set canvas size
+            canvas.width = 1280;
+            canvas.height = 1280;
+
+            // Clear canvas
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Calculate positions
+            const activities = calculator.activities;
+            const nodePositions = {};
+            const nodeWidth = 160;
+            const nodeHeight = 100;
+            const horizontalSpacing = 200;
+            const verticalSpacing = 150;
+
+            // Group activities by level (topological sort)
+            const levels = {};
+            activities.forEach(activity => {
+                const level = calculateLevel(activity, activities);
+                if (!levels[level]) levels[level] = [];
+                levels[level].push(activity);
+            });
+
+            // Position nodes
+            let xOffset = 50;
+            Object.keys(levels).sort((a, b) => a - b).forEach(level => {
+                const activitiesInLevel = levels[level];
+                let yOffset = (canvas.height - activitiesInLevel.length * nodeHeight) / 2;
+
+                activitiesInLevel.forEach((activity, index) => {
+                    nodePositions[activity.id] = {
+                        x: xOffset,
+                        y: yOffset + index * verticalSpacing,
+                        width: nodeWidth,
+                        height: nodeHeight
+                    };
+                });
+
+                xOffset += horizontalSpacing;
+            });
+
+            // Draw edges first (so they appear behind nodes)
+            activities.forEach(activity => {
+                if (activity.predecessors.length > 0) {
+                    activity.predecessors.forEach(predId => {
+                        const predActivity = activities.find(a => a.id === predId);
+                        if (predActivity && nodePositions[predId]) {
+                            const from = nodePositions[predId];
+                            const to = nodePositions[activity.id];
+
+                            // Draw arrow
+                            ctx.strokeStyle = activity.isCritical && predActivity.isCritical ? '#ff6b6b' : '#ccc';
+                            ctx.lineWidth = activity.isCritical && predActivity.isCritical ? 3 : 2;
+
+                            ctx.beginPath();
+                            ctx.moveTo(from.x + from.width, from.y + from.height / 2);
+                            ctx.lineTo(to.x, to.y + to.height / 2);
+                            ctx.stroke();
+
+                            // Draw arrowhead
+                            const angle = Math.atan2(to.y + to.height / 2 - (from.y + from.height / 2), to.x - (from.x + from.width));
+                            ctx.fillStyle = activity.isCritical && predActivity.isCritical ? '#ff6b6b' : '#ccc';
+                            ctx.beginPath();
+                            ctx.moveTo(to.x, to.y + to.height / 2);
+                            ctx.lineTo(to.x - 10 * Math.cos(angle - Math.PI / 6), to.y + to.height / 2 - 10 * Math.sin(angle - Math.PI / 6));
+                            ctx.lineTo(to.x - 10 * Math.cos(angle + Math.PI / 6), to.y + to.height / 2 - 10 * Math.sin(angle + Math.PI / 6));
+                            ctx.fill();
+                        }
+                    });
+                }
+            });
+
+            // Draw nodes
+            activities.forEach(activity => {
+                const pos = nodePositions[activity.id];
+                if (!pos) return;
+
+                // Draw background
+                ctx.fillStyle = activity.isCritical ? '#ff6b6b' : '#667eea';
+                ctx.fillRect(pos.x, pos.y, pos.width, pos.height);
+
+                // Draw border
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(pos.x, pos.y, pos.width, pos.height);
+
+                // Set text color
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // Top section: ES | Duration | EF
+                ctx.fillText(`ES: ${activity.earliestStart}`, pos.x + pos.width / 4, pos.y + 15);
+                ctx.fillText(`${activity.duration}d`, pos.x + pos.width / 2, pos.y + 15);
+                ctx.fillText(`EF: ${activity.earliestFinish}`, pos.x + 3 * pos.width / 4, pos.y + 15);
+
+                // Middle section: Activity Name
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(activity.id, pos.x + pos.width / 2, pos.y + 50);
+
+                // Bottom section: LS | Slack | LF
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText(`LS: ${activity.latestStart}`, pos.x + pos.width / 4, pos.y + 85);
+                ctx.fillText(`${activity.slack}`, pos.x + pos.width / 2, pos.y + 85);
+                ctx.fillText(`LF: ${activity.latestFinish}`, pos.x + 3 * pos.width / 4, pos.y + 85);
+            });
+        }
+
+        function calculateLevel(activity, activities) {
+            if (activity.predecessors.length === 0) return 0;
+            
+            const maxPredLevel = Math.max(
+                ...activity.predecessors.map(predId => {
+                    const predActivity = activities.find(a => a.id === predId);
+                    return predActivity ? calculateLevel(predActivity, activities) : 0;
+                })
+            );
+            
+            return maxPredLevel + 1;
+        }
+
+        addRow();
+    </script>
+</body>
+</html>
